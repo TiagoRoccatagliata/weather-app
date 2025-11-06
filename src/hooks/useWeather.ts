@@ -3,18 +3,6 @@ import { z } from 'zod'
 import type { SearchType } from '../types'
 import { useMemo, useState } from 'react'
 
-// Type Guard
-// function isWeatherResponse(weather: unknown): weather is Weather {
-//     return (
-//         Boolean(weather) &&
-//         typeof weather === 'object' &&
-//         typeof (weather as Weather).name === 'string' &&
-//         typeof (weather as Weather).main.temp === 'number' &&
-//         typeof (weather as Weather).main.temp_max === 'number' &&
-//         typeof (weather as Weather).main.temp_min === 'number'
-//     )
-// }
-
 
 // Zod
 const Weather = z.object({
@@ -45,6 +33,8 @@ export default function fetchWeather() {
 
     const [loading, setLoading] = useState(false)
 
+    const [notFound, setNotFound] = useState(false)
+
 
     const fetchWeather = async (search: SearchType) => {
 
@@ -56,6 +46,12 @@ export default function fetchWeather() {
             const geoUrl = `http://api.openweathermap.org/geo/1.0/direct?q=${search.city},${search.country}&appid=${appId}`
 
             const { data } = await axios(geoUrl)
+
+            // Comprobar si existe
+            if (!data[0]) {
+                setNotFound(true)
+                return
+            }
             const lat = data[0].lat
             const lon = data[0].lon
 
@@ -80,7 +76,9 @@ export default function fetchWeather() {
     return {
         weather,
         loading,
+        notFound,
         fetchWeather,
         hasWeatherData
+
     }
 }
